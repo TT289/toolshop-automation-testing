@@ -47,22 +47,39 @@ jobs:
       - name: Wait for Toolshop API and Angular UI
         run: |
           echo "Waiting for Toolshop API on http://localhost:8091/status..."
-          for i in $(seq 1 40); do
-            if curl -sf http://localhost:8091/status > /dev/null; then
+          api_ready=false
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8091/status; then
+              echo ""
               echo "API is ready!"
+              api_ready=true
               break
             fi
             sleep 3
           done
+          if [ "$api_ready" != "true" ]; then
+            echo "API failed to become ready!"
+            docker compose -f toolshop/docker-compose.yml ps
+            docker compose -f toolshop/docker-compose.yml logs web laravel-api
+            exit 1
+          fi
 
           echo "Waiting for Toolshop UI on http://localhost:4200..."
-          for i in $(seq 1 60); do
+          ui_ready=false
+          for i in $(seq 1 40); do
             if curl -sf http://localhost:4200 > /dev/null; then
               echo "UI is ready!"
+              ui_ready=true
               break
             fi
             sleep 5
           done
+          if [ "$ui_ready" != "true" ]; then
+            echo "UI failed to become ready!"
+            docker compose -f toolshop/docker-compose.yml ps
+            docker compose -f toolshop/docker-compose.yml logs angular-ui
+            exit 1
+          fi
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
