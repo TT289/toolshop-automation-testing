@@ -18,8 +18,8 @@
   - REST API: `https://api-with-bugs.practicesoftwaretesting.com`
 
 **Kết quả thực nghiệm đã xác minh:**
-- **PROD:** `38/38 passed` (**100% xanh**).
-- **BUGGY (chạy nguyên bộ test, chỉ đổi biến môi trường):** `23 passed, 15 failed` — phát hiện **11 lỗi thật riêng biệt** (gồm lỗ hổng bảo mật API lộ trường `password`, sai tính toán thành tiền giỏ hàng `$00.00`, lỗi xóa sản phẩm, lỗi nút `+` tăng số lượng, lỗi thanh trượt lọc giá, mất phân trang, lỗi Profile đảo ngược Họ/Tên & `City not found`, lỗi form Contact `Subject is required`...) được ghi nhận đầy đủ kèm ảnh chụp và trace tại [docs/BUG_REPORT.md](docs/BUG_REPORT.md).
+- **PROD:** `40/40 passed` (**100% xanh** trên cả 3 trình duyệt Chromium, Firefox, WebKit).
+- **BUGGY (chạy nguyên bộ test, chỉ đổi biến môi trường):** `25 passed, 15 failed` — phát hiện **11 lỗi thật riêng biệt** (gồm lỗ hổng bảo mật API lộ trường `password`, sai tính toán thành tiền giỏ hàng `$00.00`, lỗi xóa sản phẩm, lỗi nút `+` tăng số lượng, lỗi thanh trượt lọc giá, mất phân trang, lỗi Profile đảo ngược Họ/Tên & `City not found`, lỗi form Contact `Subject is required`...) được ghi nhận đầy đủ kèm ảnh chụp và trace tại [docs/BUG_REPORT.md](docs/BUG_REPORT.md).
 
 ---
 
@@ -65,7 +65,7 @@ toolshop-automation/
 │   │   ├── test_contact_account.py      # Contact upload file 0 byte, Profile (storage_state), nhãn điều hướng
 │   │   └── test_route_mocking.py        # page.route(): chặn ảnh, mock danh sách rỗng, mock lỗi 500
 │   ├── api/
-│   │   └── test_api.py                  # 7 API tests bằng APIRequestContext (GET/POST, 401/404, schema, Bearer token)
+│   │   └── test_api.py                  # 9 API tests bằng APIRequestContext (GET/POST, 401/404, schema, Bearer token)
 │   └── bdd/
 │       ├── features/
 │       │   └── shopping_flow.feature    # Scenario Outline + Examples (Tìm kiếm → Chi tiết → Giỏ hàng)
@@ -76,9 +76,10 @@ toolshop-automation/
 │   └── empty_attachment.txt             # Tệp rỗng 0 byte dùng cho test Contact upload
 ├── docs/
 │   ├── BUG_REPORT.md                    # Báo cáo chi tiết 11 lỗi thật trên BUGGY + bằng chứng
-│   └── screenshots/                     # Ảnh chụp minh chứng lỗi BUGGY và báo cáo HTML
+│   └── screenshots/                     # Ảnh chụp minh chứng lỗi BUGGY, báo cáo HTML, CI và Trace Viewer
 ├── toolshop/
 │   ├── docker-compose.yml               # Cấu hình Docker tự dựng Toolshop (sprint5 / sprint5-with-bugs) cho CI
+│   ├── vhost.conf                       # Cấu hình Nginx proxy FastCGI cho Laravel API
 │   └── README.md
 ├── conftest.py                          # Session/function fixtures, data-test setup, storage_state + sessionStorage
 ├── pytest.ini                           # Cấu hình markers & testpaths
@@ -215,7 +216,7 @@ playwright show-trace test-results/buggy/<ten-test>/trace.zip
 
 ---
 
-## 6. Bảng danh sách Test Cases (38 Test Cases)
+## 6. Bảng danh sách Test Cases (40 Test Cases)
 
 | ID | Nhóm chức năng | Tên test case | Mô tả & Bước thực hiện | Dữ liệu đầu vào | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- |
@@ -257,15 +258,23 @@ playwright show-trace test-results/buggy/<ten-test>/trace.zip
 | TC-36 | API Testing | `test_api_messages_post_creates_contact_message` | Gửi `POST /messages` với payload hợp lệ | `data/test_data.json` | HTTP 200/201, phản hồi khớp `subject` và `message` |
 | TC-37 | BDD (Scenario Outline) | `test_search_product_inspect_detail_add_to_cart_and_verify_cart[Bolt Cutters-1]` | Tìm `Bolt Cutters` → Xem chi tiết → Thêm SL 1 → Kiểm tra giỏ | `Bolt Cutters`, SL `1` | Giỏ hàng hiển thị đúng tên, SL `1`, `line-price` & `cart-total` |
 | TC-38 | BDD (Scenario Outline) | `test_search_product_inspect_detail_add_to_cart_and_verify_cart[Claw Hammer-2]` | Tìm `Claw Hammer` → Xem chi tiết → Tăng SL 2 → Thêm → Kiểm tra giỏ | `Claw Hammer`, SL `2` | Giỏ hàng hiển thị đúng tên, SL `2`, `line-price` & `cart-total` |
+| TC-39 | API Testing | `test_api_categories_get_returns_valid_list` | Gửi `GET /categories` qua `APIRequestContext` | `API_URL/categories` | HTTP 200, danh sách khác rỗng, phần tử có `id`, `name`, `slug` |
+| TC-40 | API Testing | `test_api_brands_get_returns_valid_list` | Gửi `GET /brands` qua `APIRequestContext` | `API_URL/brands` | HTTP 200, danh sách khác rỗng, phần tử có `id`, `name`, `slug` |
 
 ---
 
-## 7. Kết quả báo cáo & Minh chứng kiểm thử
+## 7. Kết quả CI, Báo cáo HTML & Playwright Trace Viewer
 
-### Báo cáo HTML trên PROD (38/38 Passed — 100% Xanh)
+### Kết quả GitHub Actions CI (Ma trận 3 trình duyệt PROD xanh + Job BUGGY Regression)
+![GitHub Actions CI Results](docs/screenshots/ci_github_actions.png)
+
+### Giao diện Playwright Trace Viewer (phân tích lỗi `BUG-02` trên BUGGY)
+![Playwright Trace Viewer](docs/screenshots/trace_viewer.png)
+
+### Báo cáo HTML trên PROD (100% Xanh)
 ![PROD HTML Report](docs/screenshots/prod_html_report.png)
 
-### Báo cáo HTML Regression trên BUGGY (23 Passed, 15 Failed — 11 lỗi thật)
+### Báo cáo HTML Regression trên BUGGY (11 lỗi thật riêng biệt)
 ![BUGGY HTML Report](docs/screenshots/buggy_html_report.png)
 
 ### Minh họa lỗi thực tế phát hiện bởi bộ test (xem đầy đủ 11 lỗi tại [docs/BUG_REPORT.md](docs/BUG_REPORT.md))
@@ -273,15 +282,12 @@ playwright show-trace test-results/buggy/<ten-test>/trace.zip
 
 ---
 
-## 8. Phân công công việc thành viên
+## 8. Phân công công việc thành viên (Nhóm 2 sinh viên)
 
-*(Cập nhật họ tên và MSSV thực tế của nhóm trước khi nộp bài)*
-
-| Thành viên | MSSV | Phụ trách chính | Pull Request / Branch |
-| --- | --- | --- | --- |
-| Thành viên 1 | `<MSSV-1>` | Khung dự án, `conftest.py` (fixtures, `storage_state`, `sessionStorage`), `BasePage`, `HomePage`, `ProductPage`, UI Products & Product Detail tests | `feat/pom-and-catalog-tests` |
-| Thành viên 2 | `<MSSV-2>` | `CartPage`, `LoginPage`, `RegisterPage`, `ContactPage`, `AccountPage`, UI Cart/Auth/Contact/Account tests, Data-Driven (`data/test_data.json`), BDD (`pytest-bdd`) | `feat/cart-auth-bdd-tests` |
-| Thành viên 3 | `<MSSV-3>` | API Testing (`APIRequestContext`), Route & Mocking (`page.route()`), Docker `toolshop/`, GitHub Actions CI (`ci.yml`), Regression BUGGY & `docs/BUG_REPORT.md` | `feat/api-mocking-ci-buggy` |
+| STT | Họ và tên | MSSV | GitHub | Phụ trách chính | Pull Requests |
+| :---: | --- | :---: | :---: | --- | --- |
+| 1 | **Phùng Tiến Trung** | `23IT289` | [@TT289](https://github.com/TT289) | Khởi tạo dự án, kiến trúc Page Object Model (`pages/`), fixtures `conftest.py` (`data-test`, `storage_state`, `sessionStorage`), bộ test UI / Data-Driven / Route & Mocking / BDD / API cốt lõi, cấu hình Docker (`toolshop/`) & GitHub Actions CI (`ci.yml`), chạy Regression BUGGY & viết `docs/BUG_REPORT.md`, review & approve PR #4 | PR #1, PR #2, PR #3, PR #5 |
+| 2 | **Đặng Công Bằng** | `23IT019` | [@Bang0409](https://github.com/Bang0409) | Mở rộng kiểm thử REST API (`GET /categories`, `GET /brands`) bằng Playwright `APIRequestContext`, kiểm thử chéo trên CI 3 trình duyệt, rà soát bảng test case & `docs/BUG_REPORT.md`, review & approve PR #5 | PR #4 (tạo & merge), Review PR #5 |
 
 ---
 
