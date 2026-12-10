@@ -1,5 +1,7 @@
 """BasePage containing shared navigation, URL building, and header/footer locators."""
 
+import re
+
 from playwright.sync_api import Locator, Page
 
 
@@ -30,8 +32,10 @@ class BasePage:
         self.nav_my_profile: Locator = page.get_by_test_id("nav-my-profile")
         self.nav_sign_out: Locator = page.get_by_test_id("nav-sign-out")
 
-        # Shared Footer & Toast locators
-        self.footer_github_link: Locator = page.get_by_test_id("footer-learn-github")
+        # Shared Footer & Toast locators (role-based locator works on both hosted and Docker builds)
+        self.footer_github_link: Locator = page.get_by_role(
+            "link", name=re.compile(r"GitHub", re.I)
+        ).first
         self.toast_message: Locator = page.locator(".toast-message, [role='alert']")
 
     def build_url(self, path: str = "/") -> str:
