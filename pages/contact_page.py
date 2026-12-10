@@ -34,7 +34,9 @@ class ContactPage(BasePage):
         subject: str,
         message: str,
     ) -> None:
-        """Fill all contact form fields (guest fields are filled only when visible)."""
+        """Fill all contact form fields (wait for form render before checking guest fields)."""
+        # Ensure the Contact form has rendered before checking visibility of guest-only inputs
+        self.subject_select.wait_for(state="visible")
         if self.first_name_input.is_visible():
             self.first_name_input.fill(first_name)
         if self.last_name_input.is_visible():
