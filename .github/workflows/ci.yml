@@ -131,3 +131,121 @@ jobs:
         if: always()
         run: |
           docker compose -f toolshop/docker-compose.yml down -v
+
+  test-buggy:
+    name: BUGGY Regression Verification (chromium)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+
+    env:
+      SPRINT: sprint5-with-bugs
+      DISABLE_LOGGING: "true"
+      BASE_URL: http://localhost:4200
+      API_URL: http://localhost:8091
+      ROUTE_PREFIX: "/#"
+      API_ADDRESS_STYLE: flat
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Start Toolshop BUGGY stack via Docker Compose
+        run: |
+          docker compose -f toolshop/docker-compose.yml up -d --pull missing
+
+      - name: Wait for MariaDB and seed BUGGY database
+        run: |
+          for i in $(seq 1 40); do
+            if docker compose -f toolshop/docker-compose.yml exec -T mariadb mysqladmin ping -h localhost -u root -proot --silent 2>/dev/null; then
+              echo "MariaDB is ready!"
+              break
+            fi
+            sleep 3
+          done
+          docker compose -f toolshop/docker-compose.yml exec -T laravel-api php artisan migrate:fresh --seed
+
+      - name: Wait for BUGGY API and Angular UI
+        run: |
+          echo "Waiting for BUGGY API on http://localhost:8091/status..."
+          api_ready=false
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8091/status; then
+              echo ""
+              echo "BUGGY API is ready!"
+              api_ready=true
+              break
+            fi
+            sleep 3
+          done
+          if [ "$api_ready" != "true" ]; then
+            docker compose -f toolshop/docker-compose.yml ps
+            docker compose -f toolshop/docker-compose.yml logs web laravel-api
+            exit 1
+          fi
+
+          echo "Waiting for BUGGY UI on http://localhost:4200..."
+          ui_ready=false
+          for i in $(seq 1 40); do
+            if curl -sf http://localhost:4200 > /dev/null; then
+              echo "BUGGY UI is ready!"
+              ui_ready=true
+              break
+            fi
+            sleep 5
+          done
+          if [ "$ui_ready" != "true" ]; then
+            docker compose -f toolshop/docker-compose.yml ps
+            docker compose -f toolshop/docker-compose.yml logs angular-ui
+            exit 1
+          fi
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install Playwright Chromium
+        run: |
+          playwright install --with-deps chromium
+
+      - name: Run identical test suite against BUGGY
+        run: |
+          pytest \
+            --browser chromium \
+            -n 2 \
+            --reruns 1 \
+            --reruns-delay 2 \
+            --html=reports/report-buggy.html \
+            --self-contained-html \
+            --tracing=retain-on-failure \
+            --screenshot=only-on-failure \
+            --output=test-results-buggy
+
+      - name: Upload BUGGY HTML Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: buggy-html-report-chromium
+          path: reports/report-buggy.html
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Upload BUGGY Failure Traces and Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: buggy-failure-artifacts-chromium
+          path: test-results-buggy/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Tear down Toolshop Docker stack
+        if: always()
+        run: |
+          docker compose -f toolshop/docker-compose.yml down -v
