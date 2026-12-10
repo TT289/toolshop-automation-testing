@@ -169,3 +169,44 @@ def test_api_messages_post_creates_contact_message(
     body = response.json()
     assert body.get("subject") == contact["subject"]
     assert body.get("message") == contact["message"]
+
+@pytest.mark.regression
+@pytest.mark.api
+def test_api_categories_get_returns_valid_list(
+    api_request_context: APIRequestContext,
+) -> None:
+    """
+    Mục tiêu: Kiểm tra endpoint GET /categories trả về danh sách danh mục sản phẩm hợp lệ.
+    Tiền điều kiện: API_URL hoạt động bình thường.
+    Kết quả mong đợi: Status 200, dữ liệu là danh sách khác rỗng và mỗi phần tử có id, name, slug.
+    """
+    response = api_request_context.get("/categories")
+    assert response.status == 200
+
+    categories = response.json()
+    assert isinstance(categories, list) and len(categories) > 0
+    sample = categories[0]
+    assert "id" in sample and sample["id"] is not None
+    assert isinstance(sample.get("name"), str) and len(sample["name"]) > 0
+    assert isinstance(sample.get("slug"), str) and len(sample["slug"]) > 0
+
+
+@pytest.mark.regression
+@pytest.mark.api
+def test_api_brands_get_returns_valid_list(
+    api_request_context: APIRequestContext,
+) -> None:
+    """
+    Mục tiêu: Kiểm tra endpoint GET /brands trả về danh sách thương hiệu hợp lệ.
+    Tiền điều kiện: API_URL hoạt động bình thường.
+    Kết quả mong đợi: Status 200, dữ liệu là danh sách khác rỗng và mỗi phần tử có id, name, slug.
+    """
+    response = api_request_context.get("/brands")
+    assert response.status == 200
+
+    brands = response.json()
+    assert isinstance(brands, list) and len(brands) > 0
+    sample = brands[0]
+    assert "id" in sample and sample["id"] is not None
+    assert isinstance(sample.get("name"), str) and len(sample["name"]) > 0
+    assert isinstance(sample.get("slug"), str) and len(sample["slug"]) > 0
