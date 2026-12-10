@@ -1,0 +1,116 @@
+name: Toolshop Automation CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  test-prod:
+    name: PROD Tests (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+
+    env:
+      SPRINT: sprint5
+      DISABLE_LOGGING: "true"
+      BASE_URL: http://localhost:4200
+      API_URL: http://localhost:8091
+      ROUTE_PREFIX: ""
+      API_ADDRESS_STYLE: nested
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Start Toolshop PROD stack via Docker Compose
+        run: |
+          docker compose -f toolshop/docker-compose.yml up -d --pull missing
+
+      - name: Wait for MariaDB and seed Toolshop database
+        run: |
+          echo "Waiting for MariaDB..."
+          for i in $(seq 1 40); do
+            if docker compose -f toolshop/docker-compose.yml exec -T mariadb mysqladmin ping -h localhost -u root -proot --silent 2>/dev/null; then
+              echo "MariaDB is ready!"
+              break
+            fi
+            sleep 3
+          done
+          docker compose -f toolshop/docker-compose.yml exec -T laravel-api php artisan migrate:fresh --seed
+
+      - name: Wait for Toolshop API and Angular UI
+        run: |
+          echo "Waiting for Toolshop API on http://localhost:8091/status..."
+          for i in $(seq 1 40); do
+            if curl -sf http://localhost:8091/status > /dev/null; then
+              echo "API is ready!"
+              break
+            fi
+            sleep 3
+          done
+
+          echo "Waiting for Toolshop UI on http://localhost:4200..."
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:4200 > /dev/null; then
+              echo "UI is ready!"
+              break
+            fi
+            sleep 5
+          done
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install Playwright browser (${{ matrix.browser }})
+        run: |
+          playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Run test suite on PROD (${{ matrix.browser }})
+        run: |
+          pytest \
+            --browser ${{ matrix.browser }} \
+            -n 2 \
+            --reruns 2 \
+            --reruns-delay 2 \
+            --html=reports/report-${{ matrix.browser }}.html \
+            --self-contained-html \
+            --tracing=retain-on-failure \
+            --screenshot=only-on-failure \
+            --output=test-results-${{ matrix.browser }}
+
+      - name: Upload HTML Report (${{ matrix.browser }})
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: html-report-${{ matrix.browser }}
+          path: reports/report-${{ matrix.browser }}.html
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Upload Failure Traces and Screenshots (${{ matrix.browser }})
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failure-artifacts-${{ matrix.browser }}
+          path: test-results-${{ matrix.browser }}/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Tear down Toolshop Docker stack
+        if: always()
+        run: |
+          docker compose -f toolshop/docker-compose.yml down -v
