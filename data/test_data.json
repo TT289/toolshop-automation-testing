@@ -1,0 +1,57 @@
+{
+  "search_keywords": [
+    {
+      "keyword": "Pliers",
+      "expected_substring": "pliers"
+    },
+    {
+      "keyword": "Hammer",
+      "expected_substring": "hammer"
+    },
+    {
+      "keyword": "Saw",
+      "expected_substring": "saw"
+    }
+  ],
+  "sort_options": [
+    {
+      "value": "price,asc",
+      "field": "price",
+      "ascending": true
+    },
+    {
+      "value": "price,desc",
+      "field": "price",
+      "ascending": false
+    },
+    {
+      "value": "name,asc",
+      "field": "name",
+      "ascending": true
+    },
+    {
+      "value": "name,desc",
+      "field": "name",
+      "ascending": false
+    }
+  ],
+  "invalid_login_cases": [
+    {
+      "case_id": "nonexistent_email",
+      "email": "nonexistent_qa_user_99999@example.com",
+      "password": "WrongPassword!98765"
+    },
+    {
+      "case_id": "invalid_password_for_unknown_user",
+      "email": "unknown_automation_test@example.com",
+      "password": "Invalid#Pass12345"
+    }
+  ],
+  "contact_submission": {
+    "first_name": "Minh",
+    "last_name": "Nguyen",
+    "email": "minh.qa.automation@example.com",
+    "subject": "customer-service",
+    "message": "Hello Toolshop support team, this is an automated QA inquiry verifying the contact form submission with an empty attachment."
+  }
+}
