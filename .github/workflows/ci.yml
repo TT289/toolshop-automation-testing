@@ -11,6 +11,7 @@ jobs:
   test-prod:
     name: PROD Tests (${{ matrix.browser }})
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -135,6 +136,7 @@ jobs:
   test-buggy:
     name: BUGGY Regression Verification (chromium)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     continue-on-error: true
 
     env:
