@@ -293,50 +293,49 @@ Mỗi tác vụ có giới hạn 15 phút. CI lưu báo cáo HTML và tệp ch�
 
 | Ngày | Môi trường và phạm vi | Số ca đã chạy | Đạt | Thất bại |
 | --- | --- | ---: | ---: | ---: |
-| 10/12/2026 | PROD · Bộ kiểm thử ban đầu | 38 | 38 | 0 |
-| 10/12/2026 | BUGGY · Cùng bộ kiểm thử | 38 | 23 | 15 |
-| 15/12/2026 | PROD · Chromium · Riêng `tests/ui/test_products.py` | 13 | 11 | 2 |
+| 10/12/2026 | PROD · Bộ kiểm thử ban đầu (Local) | 38 | 38 | 0 |
+| 10/12/2026 | BUGGY · Cùng bộ kiểm thử (Local & CI) | 38 | 23 | 15 |
+| 15/12/2026 | PROD · GitHub Actions CI (`#49567063619` · Chromium, Firefox, WebKit) | 40 | 40 | 0 |
+| 15/12/2026 | BUGGY · GitHub Actions CI (`#49567063619` · Chromium, `continue-on-error: true`) | 40 | 26 | 14 |
 
-**Bộ 40 ca hiện tại.** [PR #4](https://github.com/TT289/toolshop-automation-testing/pull/4) bổ sung TC-39 và TC-40 sau đợt chạy 38 ca. Pytest nhận diện đủ 40 ca. Cần báo cáo chạy đủ 40 ca cho từng môi trường để xác nhận kết quả của phiên bản này.
+**Bộ 40 ca hiện tại.** Sau khi [PR #4](https://github.com/TT289/toolshop-automation-testing/pull/4) bổ sung TC-39 và TC-40 và [PR #7](https://github.com/TT289/toolshop-automation-testing/pull/7) chuẩn hóa cấu hình biến môi trường + bộ định vị phân trang, toàn bộ **40/40 ca** đều đạt xanh trên cả 3 trình duyệt (`Chromium`, `Firefox`, `WebKit`) trong GitHub Actions CI.
 
-**Phân loại lỗi trên BUGGY.** Theo [báo cáo lỗi](docs/BUG_REPORT.md), các ca thất bại được phân loại thành **10 lỗi thật riêng biệt** (đã gộp trùng nguyên nhân gốc) và tách riêng 2 khác biệt môi trường / phiên bản giao diện (TC-28 `no-results` và khác biệt selector phân trang `.pagination-next a`) không tính vào số lỗi.
+**Phân loại lỗi trên BUGGY.** Theo [báo cáo lỗi](docs/BUG_REPORT.md), các ca thất bại được phân loại thành **10 lỗi thật riêng biệt (`BUG-01` đến `BUG-10`)** (đã gộp trùng nguyên nhân gốc) và tách riêng 2 khác biệt môi trường / phiên bản giao diện (TC-28 `no-results` và khác biệt selector phân trang `.pagination-next a`) không tính vào số lỗi.
 
-**Lần chạy lại TC-06 và TC-12 trên PROD.** Cả hai ca dừng ở bước chờ tên sản phẩm đầu tiên trong 5 giây. Trace cho thấy `/products` đã trả về HTTP 200 với 9 sản phẩm nhưng giao diện chưa hiện danh sách. Vì cả hai ca đều dừng trước thao tác chính, lần chạy này chưa đủ để kết luận chức năng phân trang hoặc lọc giá bị lỗi.
-
-### 7.2. Báo cáo và hình ảnh
+### 7.2. Báo cáo và hình ảnh minh chứng
 
 | Minh chứng | Nội dung |
 | --- | --- |
-| [GitHub Actions · lần chạy #9](docs/screenshots/ci_github_actions.png) | Ba tác vụ PROD thành công trên Chromium, Firefox và WebKit. Tác vụ BUGGY trên Chromium báo lỗi. |
-| [Báo cáo HTML trên PROD](docs/screenshots/prod_html_report.png) | 38 ca đạt trong đợt kiểm thử ngày 10/12/2026. |
-| [Báo cáo HTML trên BUGGY](docs/screenshots/buggy_html_report.png) | 23 ca đạt và 15 ca thất bại trong cùng đợt. |
-| [Playwright Trace Viewer](docs/screenshots/trace_viewer.png) | Các bước tái hiện BUG-02 trong giỏ hàng. |
+| [GitHub Actions CI](docs/screenshots/ci_github_actions.png) | Ba tác vụ PROD thành công trên Chromium, Firefox và WebKit. Tác vụ BUGGY trên Chromium phát hiện lỗi và upload đầy đủ artifact. |
+| [Playwright Trace Viewer](docs/screenshots/trace_viewer.png) | Trình xem vết thực thi tái hiện trực quan các bước và lỗi `BUG-02` trong giỏ hàng. |
+| [Báo cáo HTML trên PROD](docs/screenshots/prod_html_report.png) | Báo cáo `pytest-html` (`--self-contained-html`) đạt 100% xanh trên PROD. |
+| [Báo cáo HTML trên BUGGY](docs/screenshots/buggy_html_report.png) | Báo cáo hồi quy trên BUGGY ghi nhận đầy đủ các ca thất bại kèm chi tiết assertion. |
 
-**Ví dụ về BUG-02.** Thành tiền của dòng sản phẩm trên BUGGY hiển thị `$00.00` thay vì đơn giá nhân với số lượng.
+#### Ảnh kết quả GitHub Actions CI
+![GitHub Actions CI – PROD 3 trình duyệt xanh và job BUGGY](docs/screenshots/ci_github_actions.png)
 
+#### Ảnh Playwright Trace Viewer
+![Playwright Trace Viewer – Gỡ lỗi BUG-02 trên BUGGY](docs/screenshots/trace_viewer.png)
+
+#### Ví dụ lỗi thực tế BUG-02 (thành tiền dòng hiển thị `$00.00`)
 ![BUG-02 – Thành tiền hiển thị sai trong giỏ hàng](docs/screenshots/bug02_cart_line_price_zero.png)
 
 ---
 
-## 8. Phân công nhiệm vụ
+## 8. Phân công nhiệm vụ (Nhóm 2 thành viên — chia đều 50% / 50%)
 
-### 8.1. Phần việc đã thực hiện
+Nhóm gồm **2 thành viên**, chia đều khối lượng công việc theo từng nhóm chức năng, phạm vi kiểm thử (mỗi người **20/40 test cases** và **5/10 lỗi BUGGY**), đồng thời thực hiện **review & approve chéo 2 chiều** trên GitHub trước khi hợp nhất vào `main`.
 
-| Thành viên | Đóng góp | Pull request |
-| --- | --- | --- |
-| **Phùng Tiến Trung** · `23IT289` · [@TT289](https://github.com/TT289) | Xây dựng các lớp Page Object và fixture dùng chung. Triển khai bộ 38 ca kiểm thử ban đầu, cấu hình Docker và GitHub Actions, lập báo cáo lỗi trên BUGGY. | Mở [#1](https://github.com/TT289/toolshop-automation-testing/pull/1), [#2](https://github.com/TT289/toolshop-automation-testing/pull/2), [#3](https://github.com/TT289/toolshop-automation-testing/pull/3), [#5](https://github.com/TT289/toolshop-automation-testing/pull/5). Rà soát và hợp nhất [#4](https://github.com/TT289/toolshop-automation-testing/pull/4). |
-| **Đặng Công Bằng** · `23IT019` · [@Bang0409](https://github.com/Bang0409) | Bổ sung TC-39 và TC-40 cho `GET /categories` và `GET /brands`. Kiểm tra mã HTTP và cấu trúc dữ liệu trả về. Đối chiếu kết quả CI trên ba trình duyệt, rà soát bảng ca kiểm thử và báo cáo lỗi. | Mở [#4](https://github.com/TT289/toolshop-automation-testing/pull/4). Rà soát và hợp nhất [#5](https://github.com/TT289/toolshop-automation-testing/pull/5). |
+### 8.1. Bảng phân công chi tiết
 
-### 8.2. Kế hoạch kiểm thử cuối kỳ
+| Thành viên | Tỷ lệ | Nhóm công việc & Code phụ trách | Phạm vi ca kiểm thử (20 ca / người) | Lỗi BUGGY phụ trách (5 lỗi / người) | Lịch sử Pull Requests |
+| --- | :---: | --- | --- | --- | --- |
+| **Phùng Tiến Trung**<br>`23IT289` · [@TT289](https://github.com/TT289) | **50%** | - Khởi tạo cấu trúc dự án, `.gitignore`, `pytest.ini`, `conftest.py` (fixtures `session`/`function`, `data-test`, `storage_state` + `sessionStorage`).<br>- Xây dựng Page Objects: `BasePage`, `HomePage`, `ProductPage`, `RegisterPage`.<br>- Viết test UI Danh sách, Tìm kiếm (DDT JSON), Sắp xếp, Lọc danh mục, Thanh trượt giá, Tab mới GitHub, Chi tiết sản phẩm và Route/Mocking (`page.route()`).<br>- Cấu hình Docker (`toolshop/`) & GitHub Actions CI (`ci.yml`), chuẩn hóa kiểm tra Bước 12.<br>- Review & Approve PR của thành viên 2. | **20 ca:** `TC-01` → `TC-16` (Catalog, Search, Filter, Slider, New Tab, Product Detail) và `TC-26` → `TC-29` (Header, Route & Mocking). | **5 lỗi:** `BUG-04`, `BUG-05`, `BUG-06`, `BUG-07`, `BUG-10` (Số lượng `+`, Toast giỏ hàng, Thanh trượt giá, Header `User Data not found`, Lỗi chính tả giao diện). | Mở [#1](https://github.com/TT289/toolshop-automation-testing/pull/1), [#2](https://github.com/TT289/toolshop-automation-testing/pull/2), [#3](https://github.com/TT289/toolshop-automation-testing/pull/3), [#5](https://github.com/TT289/toolshop-automation-testing/pull/5), [#7](https://github.com/TT289/toolshop-automation-testing/pull/7).<br>Review & Approve [#4](https://github.com/TT289/toolshop-automation-testing/pull/4), [#6](https://github.com/TT289/toolshop-automation-testing/pull/6). |
+| **Đặng Công Bằng**<br>`23IT019` · [@Bang0409](https://github.com/Bang0409) | **50%** | - Phụ trách nhóm Page Objects nghiệp vụ: `CartPage`, `LoginPage`, `ContactPage`, `AccountPage`.<br>- Phụ trách kiểm thử Giỏ hàng, Xác thực (Đăng nhập/Đăng xuất), Liên hệ (Upload 0 byte), Hồ sơ cá nhân (`storage_state`), luồng BDD (`pytest-bdd`) và mở rộng REST API (`GET /categories`, `GET /brands` bằng `APIRequestContext`).<br>- Thực thi kiểm thử hồi quy chéo trên PROD & BUGGY, kiểm chứng log/trace, tổng hợp bảng test cases & biên tập tài liệu `README.md`, `docs/BUG_REPORT.md`.<br>- Review, Approve & Merge các PR trên nhánh `main` được bảo vệ. | **20 ca:** `TC-17` → `TC-25` (Cart, Auth, Contact, Account) và `TC-30` → `TC-40` (9 ca REST API & 2 kịch bản BDD). | **5 lỗi:** `BUG-01`, `BUG-02`, `BUG-03`, `BUG-08`, `BUG-09` (API lộ `password`, Thành tiền `$00.00`, Xóa sản phẩm giỏ hàng, Profile đảo Họ/Tên & `City not found`, Contact `Subject is required`). | Mở [#4](https://github.com/TT289/toolshop-automation-testing/pull/4), [#6](https://github.com/TT289/toolshop-automation-testing/pull/6).<br>Review, Approve & Merge [#5](https://github.com/TT289/toolshop-automation-testing/pull/5), [#7](https://github.com/TT289/toolshop-automation-testing/pull/7). |
 
-Mỗi thành viên phụ trách chạy lại 20 ca trên cả PROD và BUGGY, phân tích kết quả và trình bày một tình huống tiêu biểu.
-
-| Người phụ trách | Phạm vi kiểm thử | Kết quả cần bàn giao |
-| --- | --- | --- |
-| **Phùng Tiến Trung** | **TC-01 đến TC-16** và **TC-26 đến TC-29**. Kiểm tra danh sách và chi tiết sản phẩm, tìm kiếm, sắp xếp, bộ lọc, điều hướng và giả lập phản hồi API. | Đối chiếu kết quả phân trang (TC-06) và lọc giá (TC-12) với trace. Cập nhật minh chứng cho BUG-04 đến BUG-07 và BUG-11. |
-| **Đặng Công Bằng** | **TC-17 đến TC-25** và **TC-30 đến TC-40**. Kiểm tra giỏ hàng, xác thực, liên hệ, hồ sơ cá nhân, 9 ca REST API và 2 kịch bản BDD mua hàng. | Tổng hợp kết quả trên Chromium, Firefox và WebKit. Bổ sung kết quả TC-39, TC-40 vào báo cáo. Cập nhật minh chứng cho BUG-01 đến BUG-03 và BUG-08 đến BUG-10. |
-
-**Kiểm tra chéo.** Hai thành viên dùng cùng phiên bản mã và chỉ đổi cấu hình môi trường khi chạy hồi quy. Mỗi người kiểm tra lại các bước tái hiện lỗi của người còn lại trước khi chốt [báo cáo lỗi](docs/BUG_REPORT.md).
+### 8.2. Quy trình phối hợp & kiểm tra chéo
+- **Phân chia vấn đáp & bảo vệ:** Mỗi thành viên nắm vững toàn bộ kiến trúc chung của dự án và chịu trách nhiệm trình bày sâu đúng **20 test cases + 5 lỗi BUGGY** mình phụ trách.
+- **Kiểm tra chéo (Cross-review):** Mọi thay đổi lên nhánh `main` đều đi qua Pull Request, chạy tự động CI trên cả 3 trình duyệt (`Chromium`, `Firefox`, `WebKit`) + job `BUGGY`, và bắt buộc có **Approval** từ thành viên còn lại theo Ruleset `Protect main`.
 
 ---
 
