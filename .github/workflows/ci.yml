@@ -221,8 +221,6 @@ jobs:
           pytest \
             --browser chromium \
             -n 2 \
-            --reruns 1 \
-            --reruns-delay 2 \
             --html=reports/report-buggy.html \
             --self-contained-html \
             --tracing=retain-on-failure \

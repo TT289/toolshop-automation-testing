@@ -34,13 +34,23 @@ DATA_DIR = PROJECT_ROOT / "data"
 
 
 def get_base_url() -> str:
-    """Return frontend BASE_URL from environment variable."""
-    return os.getenv("BASE_URL", "https://practicesoftwaretesting.com").rstrip("/")
+    """Return frontend BASE_URL strictly from environment variable (.env or CI)."""
+    value = os.getenv("BASE_URL", "").strip()
+    if not value:
+        raise RuntimeError(
+            "BASE_URL environment variable is not set. Copy .env.example to .env or export BASE_URL."
+        )
+    return value.rstrip("/")
 
 
 def get_api_url() -> str:
-    """Return backend API_URL from environment variable."""
-    return os.getenv("API_URL", "https://api.practicesoftwaretesting.com").rstrip("/")
+    """Return backend API_URL strictly from environment variable (.env or CI)."""
+    value = os.getenv("API_URL", "").strip()
+    if not value:
+        raise RuntimeError(
+            "API_URL environment variable is not set. Copy .env.example to .env or export API_URL."
+        )
+    return value.rstrip("/")
 
 
 def get_route_prefix() -> str:
