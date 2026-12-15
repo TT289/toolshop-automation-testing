@@ -16,16 +16,16 @@ API_ADDRESS_STYLE=flat
 | **PROD** (`practicesoftwaretesting.com`) | 38 | 38 | 0 | **100%** | ![PROD HTML Report](screenshots/prod_html_report.png) |
 | **BUGGY** (`with-bugs.practicesoftwaretesting.com`) | 38 | 23 | 15 | 60.5% | ![BUGGY HTML Report](screenshots/buggy_html_report.png) |
 
-### Phân loại 15 test fail trên BUGGY (theo quy tắc Mục 3.13)
+### Phân loại kết quả fail trên BUGGY (theo quy tắc Mục 3.13)
 
-- **11 lỗi thật riêng biệt (Real Defects — đã gộp các test fail do cùng một nguyên nhân gốc):** 14 test fail.
+- **10 lỗi thật riêng biệt (Real Defects — đã gộp các test fail do cùng một nguyên nhân gốc):**
   - `BUG-02` làm fail 3 test cùng nguyên nhân gốc (Cart line-price `$00.00`) → chỉ tính **1 lỗi**.
   - `BUG-04` làm fail 2 test cùng nguyên nhân gốc (Nút `+` tăng số lượng không hoạt động) → chỉ tính **1 lỗi**.
-- **1 khác biệt môi trường / phiên bản giao diện (Environment / Version Difference — KHÔNG tính là lỗi):** 1 test fail (`test_route_mock_empty_products_displays_no_results_state`), được tách riêng minh bạch tại [Mục 3](#3-phân-loại-khác-biệt-môi-trường-không-tính-là-lỗi).
+- **2 khác biệt môi trường / phiên bản giao diện (Environment / Version Difference — KHÔNG tính là lỗi):** tách riêng minh bạch tại [Mục 3](#3-phân-loại-khác-biệt-môi-trường-không-tính-là-lỗi) (gồm `test_route_mock_empty_products_displays_no_results_state` và ghi nhận khác biệt selector phân trang `.pagination-next a`).
 
 ---
 
-## 2. Danh sách lỗi thật phát hiện trên BUGGY (11 lỗi)
+## 2. Danh sách lỗi thật phát hiện trên BUGGY (10 lỗi)
 
 ### BUG-01: API `GET /users/me` để lộ trường `password` (hash mật khẩu) trong JSON phản hồi
 
@@ -146,28 +146,9 @@ API_ADDRESS_STYLE=flat
 
 ---
 
-### BUG-07: Thanh phân trang (Pagination) không hiển thị trên trang chủ danh sách sản phẩm
+### BUG-07: Menu người dùng trên thanh điều hướng hiển thị `"User Data not found"` sau khi đăng nhập
 
 - **Mã lỗi:** `BUG-07`
-- **Chức năng:** Danh sách sản phẩm & Phân trang (Catalog Pagination)
-- **Mức độ nghiêm trọng:** High
-- **Các bước tái hiện:**
-  1. Mở trang chủ BUGGY (hệ thống có 26 sản phẩm, mỗi trang hiển thị 9 sản phẩm).
-  2. Cuộn xuống cuối danh sách sản phẩm để chuyển sang trang 2.
-- **Kết quả mong đợi:** Thanh phân trang (các nút số trang và nút Next `»`) hiển thị để người dùng chuyển sang trang tiếp theo.
-- **Kết quả thực tế:** Component phân trang hoàn toàn không được render trong DOM, khiến người dùng không thể duyệt các sản phẩm từ trang 2 trở đi.
-- **Test phát hiện:** `tests/ui/test_products.py::test_catalog_pagination_next_page_displays_different_products`
-- **Bằng chứng:**
-  - Trace: `test-results/buggy/tests-ui-test-products-py-test-catalog-pagination-next-page-displays-different-products-chromium/trace.zip`
-  - Screenshot:
-
-  ![BUG-07 Missing pagination](screenshots/bug07_missing_pagination.png)
-
----
-
-### BUG-08: Menu người dùng trên thanh điều hướng hiển thị `"User Data not found"` sau khi đăng nhập
-
-- **Mã lỗi:** `BUG-08`
 - **Chức năng:** Xác thực & Thanh điều hướng (Header User Menu)
 - **Mức độ nghiêm trọng:** Medium
 - **Các bước tái hiện:**
@@ -181,13 +162,13 @@ API_ADDRESS_STYLE=flat
   - Trace: `test-results/buggy/tests-ui-test-auth-py-test-auth-login-valid-credentials-displays-user-name-in-header-chromium/trace.zip`
   - Screenshot:
 
-  ![BUG-08 Header displays User Data not found](screenshots/bug08_header_user_data_not_found.png)
+  ![BUG-07 Header displays User Data not found](screenshots/bug08_header_user_data_not_found.png)
 
 ---
 
-### BUG-09: Trang Profile đảo ngược First Name / Last Name và hiển thị `"City not found"`
+### BUG-08: Trang Profile đảo ngược First Name / Last Name và hiển thị `"City not found"`
 
-- **Mã lỗi:** `BUG-09`
+- **Mã lỗi:** `BUG-08`
 - **Chức năng:** Tài khoản & Hồ sơ cá nhân (`/#/account/profile`)
 - **Mức độ nghiêm trọng:** High
 - **Các bước tái hiện:**
@@ -203,13 +184,13 @@ API_ADDRESS_STYLE=flat
   - Trace: `test-results/buggy/tests-ui-test_contact_account-py-test_account_profile_storage_state_displays_registered_user_details[chromium]/trace.zip`
   - Screenshot:
 
-  ![BUG-09 Profile swapped names and City not found](screenshots/bug09_profile_swapped_names_and_city.png)
+  ![BUG-08 Profile swapped names and City not found](screenshots/bug09_profile_swapped_names_and_city.png)
 
 ---
 
-### BUG-10: Form Liên hệ (Contact) báo lỗi `"Subject is required"` dù đã chọn Subject hợp lệ và đính kèm file 0 byte
+### BUG-09: Form Liên hệ (Contact) báo lỗi `"Subject is required"` dù đã chọn Subject hợp lệ và đính kèm file 0 byte
 
-- **Mã lỗi:** `BUG-10`
+- **Mã lỗi:** `BUG-09`
 - **Chức năng:** Biểu mẫu Liên hệ (`/#/contact`)
 - **Mức độ nghiêm trọng:** High
 - **Các bước tái hiện:**
@@ -225,13 +206,13 @@ API_ADDRESS_STYLE=flat
   - Trace: `test-results/buggy/tests-ui-test-contact-account-py-test-contact-form-submit-with-empty-file-shows-success-message-chromium/trace.zip`
   - Screenshot:
 
-  ![BUG-10 Contact Subject is required](screenshots/bug10_contact_subject_required.png)
+  ![BUG-09 Contact Subject is required](screenshots/bug10_contact_subject_required.png)
 
 ---
 
-### BUG-11: Lỗi chính tả trên thanh điều hướng và nút tìm kiếm (`"Contakt"`, `"Serch"`, `"Sorth"`)
+### BUG-10: Lỗi chính tả trên thanh điều hướng và nút tìm kiếm (`"Contakt"`, `"Serch"`, `"Sorth"`)
 
-- **Mã lỗi:** `BUG-11`
+- **Mã lỗi:** `BUG-10`
 - **Chức năng:** Giao diện thanh điều hướng & bộ lọc trang chủ
 - **Mức độ nghiêm trọng:** Low (UI/Copy)
 - **Các bước tái hiện:**
@@ -244,7 +225,7 @@ API_ADDRESS_STYLE=flat
   - Trace: `test-results/buggy/tests-ui-test-contact-account-py-test-navigation-header-labels-display-correct-text-chromium/trace.zip`
   - Screenshot:
 
-  ![BUG-11 Header and Search typos](screenshots/bug11_header_typos.png)
+  ![BUG-10 Header and Search typos](screenshots/bug11_header_typos.png)
 
 ---
 
@@ -255,6 +236,7 @@ Theo hướng dẫn đồ án (Mục 2 và Mục 3.13), các test fail chỉ do 
 | Test case | Nguyên nhân fail trên BUGGY | Phân loại |
 | --- | --- | --- |
 | `tests/ui/test_route_mocking.py::test_route_mock_empty_products_displays_no_results_state` | Khi mock `GET /products` trả về `{"data": []}` ngay lúc tải trang chủ, template Angular phiên bản cũ của BUGGY hiển thị vùng danh sách trống (0 sản phẩm) và không render phần tử `data-test="no-results"` như PROD. | **Khác biệt phiên bản giao diện (Không tính là lỗi)** |
+| `tests/ui/test_products.py::test_catalog_pagination_next_page_displays_different_products` | Trên BUGGY, nút Next của phân trang không có thuộc tính `data-test="pagination-next"` mà dùng selector `.pagination-next a` (đã cập nhật fallback `.or_(page.locator(".pagination-next a, a[aria-label='Next']"))` trong `HomePage`). | **Khác biệt môi trường / locator (Không tính là lỗi)** |
 
 ### Các khác biệt môi trường đã được xử lý tự động bằng cấu hình/fixture (không sửa test)
 

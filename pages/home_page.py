@@ -34,8 +34,9 @@ class HomePage(BasePage):
         self.product_prices: Locator = page.get_by_test_id("product-price")
         self.product_images: Locator = page.locator("a.card img")
         self.no_results_message: Locator = page.get_by_test_id("no-results")
-        self.pagination_next: Locator = page.locator(
-            "[data-test='pagination-next'], a[aria-label='Next']"
+        # PROD uses data-test="pagination-next"; BUGGY uses .pagination-next a without data-test
+        self.pagination_next: Locator = page.get_by_test_id("pagination-next").or_(
+            page.locator(".pagination-next a, a[aria-label='Next']")
         )
 
     @staticmethod

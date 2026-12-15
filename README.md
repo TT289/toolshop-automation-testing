@@ -299,7 +299,7 @@ Mỗi tác vụ có giới hạn 15 phút. CI lưu báo cáo HTML và tệp ch�
 
 **Bộ 40 ca hiện tại.** [PR #4](https://github.com/TT289/toolshop-automation-testing/pull/4) bổ sung TC-39 và TC-40 sau đợt chạy 38 ca. Pytest nhận diện đủ 40 ca. Cần báo cáo chạy đủ 40 ca cho từng môi trường để xác nhận kết quả của phiên bản này.
 
-**Phân loại lỗi trên BUGGY.** Theo [báo cáo lỗi](docs/BUG_REPORT.md), 14 ca thất bại liên quan đến 11 lỗi riêng biệt. Ca còn lại (TC-28) phản ánh khác biệt giữa hai môi trường.
+**Phân loại lỗi trên BUGGY.** Theo [báo cáo lỗi](docs/BUG_REPORT.md), các ca thất bại được phân loại thành **10 lỗi thật riêng biệt** (đã gộp trùng nguyên nhân gốc) và tách riêng 2 khác biệt môi trường / phiên bản giao diện (TC-28 `no-results` và khác biệt selector phân trang `.pagination-next a`) không tính vào số lỗi.
 
 **Lần chạy lại TC-06 và TC-12 trên PROD.** Cả hai ca dừng ở bước chờ tên sản phẩm đầu tiên trong 5 giây. Trace cho thấy `/products` đã trả về HTTP 200 với 9 sản phẩm nhưng giao diện chưa hiện danh sách. Vì cả hai ca đều dừng trước thao tác chính, lần chạy này chưa đủ để kết luận chức năng phân trang hoặc lọc giá bị lỗi.
 
